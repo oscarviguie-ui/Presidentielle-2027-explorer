@@ -4,4 +4,4 @@ Les candidats déclarés à l'élection présidentielle de 2027 : propositions s
 
 Page en ligne : https://oscarviguie-ui.github.io/Presidentielle-2027-explorer/
 
-Situation au 6 novembre 2026.
+Situation au 16 novembre 2026. Fiche détaillée par candidat (parcours, positions clés, actualité) et rubrique Positions.
