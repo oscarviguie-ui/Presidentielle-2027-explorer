@@ -17,3 +17,10 @@ Site : explorateur de la présidentielle française 2027, entièrement en franç
 - Candidat retiré : `out:"date"`. Nouveau candidat : objet complet + HOW, DELIVERY, SRC, DSRC, PROFILE, POS (les 8 questions), NEWS ; `isNew:true`.
 - Tout texte en français, phrases courtes, aucune opinion. Ne rien inventer : seulement ce qu'une source consultée dit. « Non précisé » si rien n'est publié.
 - Mettre à jour `UPDATED`, la date du kicker et du pied de page dans `template_fr.html`, le panneau « Où en est la course » et le calendrier dans `app.js` (fonction `polls`).
+
+## Sondages (important)
+- `NOVP` (dans upd_nov27.js) : un sondage par ligne `[institut, date, url, {id:score}]`, première hypothèse publiée. Ajouter chaque nouveau sondage en tête, retirer ceux de plus de ~3 semaines (garder au moins 6 sondages). La moyenne `NOVAVG` se recalcule seule et alimente les cartes, le tableau de bord et la fiche de chaque candidat.
+- Source pratique pour la première hypothèse de chaque institut : https://epocinfo.fr/ep2027.php (tableau « derniers sondages »), à recouper avec l'article de presse.
+- `SECOND` : duels de second tour, les plus récents en premier.
+- `POLLS` (moyenne France-Vote) ne sert plus qu'aux petits candidats : la mettre à jour si France-Vote est accessible.
+- Les sondages sont la priorité de chaque mise à jour : le site ne doit jamais afficher de chiffres de plus d'une semaine si de plus récents existent.
