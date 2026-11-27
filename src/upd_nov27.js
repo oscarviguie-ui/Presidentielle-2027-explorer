@@ -159,10 +159,9 @@ U.EPOC="https://epocinfo.fr/ep2027.php";
 U.JDD="https://www.lejdd.fr/politique/presidentielle-2027-philippe-en-chute-libre-lisnard-toujours-plus-haut-les-lecons-dun-nouveau-sondage-189777";
 const NOVP=[ // [institut, date de publication, url, {id:score}]
  ["OpinionWay","26 nov.",U.JDD,{lepen:33,melenchon:16,philippe:8,glucksmann:10,lisnard:12,attal:4,retailleau:4}],
- ["Harris Interactive","22 nov.",U.EPOC,{lepen:31,melenchon:18,philippe:9,glucksmann:11,lisnard:11,attal:4,retailleau:4}],
- ["Ifop","21 nov.",U.EPOC,{lepen:37,melenchon:18,philippe:19,glucksmann:13}],
+ ["Harris Interactive","23 nov.","https://www.cnews.fr/france/2026-11-23/presidentielle-2027-david-lisnard-double-edouard-philippe-pour-la-premiere-fois",{lepen:31,melenchon:18,philippe:9,glucksmann:11,lisnard:11,attal:4,retailleau:4}],
  ["YouGov","19 nov.",U.EPOC,{lepen:32,melenchon:19,philippe:8,glucksmann:9,lisnard:9,attal:5,retailleau:6}],
- ["Ifop-Fiducial","18 nov.",U.IFOP,{lepen:32,melenchon:17,philippe:10,glucksmann:8,lisnard:8,attal:4.5,retailleau:4}],
+ ["Ifop-Fiducial","18 nov.",U.IFOP,{lepen:34,melenchon:19,philippe:11,glucksmann:10,lisnard:9,attal:4,retailleau:4}],
  ["Elabe","15 nov.",U.ELABE,{lepen:33,melenchon:17,philippe:15,glucksmann:13.5,retailleau:6}],
  ["OpinionWay","13 nov.",U.OW,{lepen:34,melenchon:17,philippe:11,glucksmann:11,lisnard:10,attal:4,retailleau:4}],
  ["Cluster17","12 nov.",U.CL17,{lepen:30.5,melenchon:20.5,glucksmann:10,lisnard:10,retailleau:5.5}]];
@@ -171,7 +170,7 @@ const NOVAVG=["lepen","melenchon","philippe","glucksmann","lisnard","retailleau"
  return {id,avg:Math.round(avg*10)/10,n:v.length,lo:Math.min(...v),hi:Math.max(...v),d:fv!=null?Math.round((avg-fv)*10)/10:null}}).sort((a,b)=>b.avg-a.avg);
 NOVAVG.forEach(r=>{POLLOF[r.id]={avg:r.avg,n:r.n,lo:r.lo,hi:r.hi,d:r.d,nov:true}});
 // Second tour : [adversaire, [[institut, date, Le Pen, adversaire, mois]]]
-const SECOND=[["Mélenchon",[["OpinionWay","26 nov.",69,31],["Harris Interactive","22 nov.",65,35],["Elabe","14–16 oct.",69,31],["OpinionWay","13–14 oct.",68,32]]],
+const SECOND=[["Mélenchon",[["OpinionWay","26 nov.",69,31],["Harris Interactive","23 nov.",65,35],["Elabe","14–16 oct.",69,31],["OpinionWay","13–14 oct.",68,32]]],
  ["Lisnard",[["OpinionWay","26 nov.",55,45]]],
  ["Philippe",[["OpinionWay","26 nov.",59,41],["Elabe","14–16 oct.",52.5,47.5],["YouGov","12–15 oct.",52,48],["Harris Interactive","5–8 oct.",56,44]]],
  ["Glucksmann",[["OpinionWay","26 nov.",58,42],["Elabe","14–16 oct.",53.5,46.5],["YouGov","12–15 oct.",55,45]]]];

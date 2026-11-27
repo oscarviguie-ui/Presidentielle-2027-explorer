@@ -171,7 +171,7 @@ function polls(){
   ${h2("Intentions de vote · 1er tour",`moyenne des ${NOVP.length} sondages publiés du 12 au 26 novembre`)}
   <p class="intro">Le trait marque la moyenne, la bande l'écart entre le plus bas et le plus haut sondage. La flèche compare avec la moyenne France-Vote du 10 novembre.</p>
   ${novRows}
-  <p class="note">Calcul : moyenne simple de la première hypothèse publiée par chaque institut, d'après le relevé d'<a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a> (28 nov.) et les articles cités dans le tableau ci-dessous. Les instituts testent des configurations différentes : les totaux ne font pas 100 %.</p>
+  <p class="note">Calcul : moyenne simple de la première hypothèse publiée par chaque institut (relevés d'<a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a> et de <a href="${esc(U.T2)}" target="_blank" rel="noopener">Wikipédia</a>, recoupés avec la presse). Écarté : le sondage Ifop pour Sud Radio publié le 20 novembre, réalisé du 2 au 4 novembre et fondé sur des scénarios de candidature unique à droite (Philippe 19 %). Les agrégateurs divergent parfois d'un point selon l'hypothèse retenue. Les instituts testent des configurations différentes : les totaux ne font pas 100 %.</p>
   ${h2("Autres candidats","moyenne France-Vote au 10 novembre")}
   <p class="intro">Pour les candidats sous 5 %, je n'ai pas encore les chiffres détaillés de novembre.</p>
   ${restRows}
@@ -180,7 +180,7 @@ function polls(){
   <p class="note">Le dernier sondage OpinionWay pour CNews et le JDD (26 nov.) place Lisnard troisième à 12 %, devant Philippe (8 %). Chez Ifop-Fiducial (13–16 nov.), selon les hypothèses : Le Pen 32–36 %, Mélenchon 17–19,5 %, Philippe 10–15 %, Lisnard jusqu'à 12 % ; Attal monte à 9 % si Philippe n'est pas candidat. Report des électeurs de Retailleau s'il se retirait : 39 % vers Lisnard, 33 % vers Le Pen, 28 % vers Philippe.</p>
   ${h2("Second tour","duels testés en octobre et novembre")}
   <div class="duels">${duels}</div>
-  <p class="note">Novembre : OpinionWay (26 nov.) et Harris Interactive (22 nov.), d'après <a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a>. Octobre : <a href="${esc(U.T2)}" target="_blank" rel="noopener">compilation Wikipédia</a>.</p>
+  <p class="note">Novembre : OpinionWay (26 nov.) et Harris Interactive (23 nov.), d'après <a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a>. Octobre : <a href="${esc(U.T2)}" target="_blank" rel="noopener">compilation Wikipédia</a>.</p>
   </div>
   <div style="min-width:0">
   <div class="panel"><h3>Où en est la course</h3><ul>
