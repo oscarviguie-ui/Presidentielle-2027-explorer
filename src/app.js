@@ -1,0 +1,223 @@
+const state={view:"cands",bloc:null,sort:"spectrum",follow:false,theme:"energy",a:"glucksmann",b:"philippe",open:null,q:"ret",pmode:"groups"};
+const ACTIVE=C.filter(c=>!c.out),OUT=C.filter(c=>c.out);
+let starred=new Set();
+try{starred=new Set(JSON.parse(localStorage.getItem("p27stars")||"[]"))}catch(e){}
+const saveStars=()=>{try{localStorage.setItem("p27stars",JSON.stringify([...starred]))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const col=c=>`--c:var(${BLOCS[c.b].c})`;
+const cById=id=>C.find(c=>c.id===id);
+const pollOf=c=>(POLLOF[c.id]||{}).avg??null;
+const num=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",").replace(",0","");
+const num1=v=>v.toFixed(1).replace(".",",");
+const fmt=v=>v==null?"—":num1(v)+" %";
+const stClass=s=>s==="Chiffré"?"ok":s==="Partiellement chiffré"?"part":"";
+const S=40;
+const MO={janv:0,"févr":1,mars:2,avr:3,mai:4,juin:5,juil:6,"août":7,sept:8,oct:9,nov:10,"déc":11};
+function dval(s){const m=String(s).match(/(\d+)(?:er)?(?:–\d+)?\s+([a-zéû]+)\.?\s+(\d{4})/i);return m&&MO[m[2]]!=null?new Date(+m[3],MO[m[2]],+m[1]).getTime():0}
+function delta(d){if(d==null)return "";const s=d>0?"▲ ":d<0?"▼ ":"= ";return `<span class="delta ${d>0?"up":d<0?"down":""}">${s}${num1(Math.abs(d))}</span>`}
+function rangeBar(p){if(!p)return "";return `<div class="range"><i style="left:${p.lo/S*100}%;width:${Math.max((p.hi-p.lo)/S*100,.6)}%"></i><em style="left:${p.avg/S*100}%"></em></div>`}
+function parseB(s0){let s=s0,u=null,n=false;const at=s.indexOf("@@");if(at>=0){u=s.slice(at+2);s=s.slice(0,at)}if(s.startsWith("¤")){n=true;s=s.slice(1)}return {s,u,n}}
+function bulletText(s0){const {s,n}=parseB(s0);return (s.endsWith("§")?`${esc(s.slice(0,-1))}<span class="old">2022</span>`:esc(s))+(n?`<span class="new">Nouveau</span>`:"")}
+function plus(u){return u?`<a class="src" href="${esc(u)}" target="_blank" rel="noopener" title="Source : ${esc(host(u))}" aria-label="Ouvrir la source (${esc(host(u))})">+</a>`:""}
+function list(c,k){
+  if(k==="__all__"){const ks=Object.keys(c.t).filter(x=>c.t[x]&&c.t[x].length);return ks.length?ks.map(x=>list(c,x)).join(""):`<p class="none">Pas encore de mesures publiées.</p>`}
+  const a=c.t[k];if(!a||!a.length)return `<p class="none">Pas de position documentée à ce jour.</p>`;
+  const h=(HOW[c.id]||{})[k]||{};
+  return `<ul class="m" style="${col(c)}">${a.map((s,i)=>`<li>${h[i]?`<details class="how ptxt"><summary>${bulletText(s)}<span class="howtag">Comment</span></summary><div class="howbody"><b>Mise en œuvre</b>${esc(h[i])}</div></details>`:`<span class="ptxt">${bulletText(s)}</span>`}${plus(srcFor(c.id,k,s))}</li>`).join("")}</ul>`;
+}
+const countNew=c=>Object.values(c.t).reduce((n,a)=>n+(a||[]).filter(s=>s.startsWith("¤")).length,0);
+// en-tête : compte à rebours et bandeau d'actualité
+(function(){
+  const now=new Date(),iso=["2027-03-12T18:00:00+01:00","2027-04-18T08:00:00+02:00","2027-05-02T08:00:00+02:00"];
+  document.querySelectorAll("#dates .date").forEach((el,i)=>{const d=Math.ceil((new Date(iso[i])-now)/864e5);if(d>0)el.insertAdjacentHTML("beforeend",`<span class="cd">J−${d}</span>`)});
+  const j=Math.ceil((new Date(iso[1])-now)/864e5),jd=document.getElementById("jday");if(jd&&j>0)jd.innerHTML=`<b>J−${j}</b><span>avant le 1er tour</span>`;
+  const items=[];Object.entries(NEWS).forEach(([id,l])=>l.forEach(([d,t])=>{if(!/^À venir/.test(t))items.push([dval(d),d,id,t])}));
+  items.sort((a,b)=>b[0]-a[0]);
+  const one=items.slice(0,10).map(([,d,id,t])=>{const c=cById(id);return `<button class="tk-item" data-open="${id}" style="${col(c)}"><span class="dot"></span><b>${esc(c.n)}</b> ${esc(t)} <time>${esc(d.replace(/ 2026$/,""))}</time></button>`}).join("");
+  const tk=document.getElementById("ticker");if(tk)tk.innerHTML=`<span class="tk-label">À la une</span><div class="tk-track"><div class="tk-move">${one}<span aria-hidden="true" class="tk-dup">${one}</span></div></div>`;
+})();
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===state.view));
+  const v=document.getElementById("view");
+  v.innerHTML=state.view==="cands"?(state.open?profile():cands()):state.view==="pos"?positions():state.view==="issues"?issues():state.view==="compare"?compare():polls();
+}
+function blocChips(){
+  return `<div class="scroller"><button class="chip" data-bloc="" aria-pressed="${!state.bloc}">Tous</button>`+
+   Object.entries(BLOCS).map(([k,b])=>`<button class="chip" data-bloc="${k}" aria-pressed="${state.bloc===k}"><span class="dot" style="--c:var(${b.c})"></span>${b.n}</button>`).join("")+
+   `<button class="chip" data-follow aria-pressed="${state.follow}">★ Suivis (${starred.size})</button></div>`;
+}
+function filtered(){
+  let l=ACTIVE.filter(c=>(!state.bloc||c.b===state.bloc)&&(!state.follow||starred.has(c.id)));
+  if(state.sort==="poll")l=[...l].sort((a,b)=>(pollOf(b)??-1)-(pollOf(a)??-1));
+  return l;
+}
+function h2(t,sub){return `<h2 class="sec"><span>${t}</span>${sub?`<small>${sub}</small>`:""}</h2>`}
+function topBars(){
+  const top=ACTIVE.filter(c=>pollOf(c)!=null).sort((a,b)=>pollOf(b)-pollOf(a)).slice(0,5);
+  return `<section class="scoreboard"><div class="sb-head"><span class="sb-title">Le rapport de force</span><button class="sb-more" data-v="polls">Tous les sondages →</button></div>
+   ${top.map((c,i)=>`<button class="sb-row" data-open="${c.id}" style="${col(c)}"><span class="sb-rank">${i+1}</span><span class="sb-name">${esc(c.n)}</span><span class="sb-bar"><i style="width:${pollOf(c)/S*100}%"></i></span><span class="sb-val">${num1(pollOf(c))}<small>%</small></span></button>`).join("")}
+   <p class="sb-note">Moyenne France-Vote au 10 nov. · Ifop-Fiducial (13–16 nov.) : Le Pen 32–36 %, Mélenchon 17–19,5 %, qualifiés dans toutes les hypothèses.</p></section>`;
+}
+function cands(){
+  const l=filtered();
+  return `${!state.bloc&&!state.follow?topBars():""}${h2("Les candidats",`${ACTIVE.length} en lice · mis à jour le ${UPDATED}`)}
+  ${blocChips()}
+  <div class="bar"><span class="count">${l.length} candidat${l.length>1?"s":""} · touchez une carte pour la fiche</span>
+   <div class="seg"><button data-sort="spectrum" aria-pressed="${state.sort==="spectrum"}">Gauche → droite</button><button data-sort="poll" aria-pressed="${state.sort==="poll"}">Par sondage</button></div></div>
+  <div class="list">${l.length?l.map(c=>{const p=pollOf(c),d=DELIVERY[c.id],nn=countNew(c);return `<div class="row-c" tabindex="0" role="button" data-open="${c.id}" style="${col(c)}">
+     <span class="bloc">${BLOCS[c.b].n}${c.isNew?`<span class="flag">Nouveau candidat</span>`:nn?`<span class="flag soft">${nn} nouveauté${nn>1?"s":""}</span>`:""}</span>
+     <h3>${esc(c.n)}</h3>
+     <span class="pnum${p==null?" na":""}">${p==null?"—":num1(p)}${p!=null?"<small>%</small>":""}</span>
+     <button class="star" data-star="${c.id}" aria-pressed="${starred.has(c.id)}" aria-label="Suivre ${esc(c.n)}">${starred.has(c.id)?"★":"☆"}</button>
+     <span class="party">${esc(c.p)}</span>
+     <div class="meta"><div class="pbar"><i style="width:${p?Math.min(p/S*100,100):0}%"></i></div><span class="status ${stClass(d.s)}">${d.s}</span></div></div>`}).join(""):`<p class="none">Aucun candidat ici. Touchez ☆ pour suivre un candidat.</p>`}</div>
+  ${OUT.length&&!state.bloc&&!state.follow?`<div class="withdrawn"><span class="label">Retirés</span>${OUT.map(c=>`<button data-open="${c.id}">${esc(c.n)} <small>${esc(c.out)}</small></button>`).join("")}</div>`:""}
+  <p class="others"><b>Également déclarés, pas encore couverts :</b> ${OTHERS2}. Le site presidentielle-2027.com recense 36 personnalités au 24 novembre.</p>
+  <p class="note">Pourcentage : moyenne France-Vote des sondages jusqu'au 10 novembre 2026 (Teddy Riner : sondage Elabe du 15 novembre). L'étiquette indique jusqu'où le programme est chiffré. <span class="new">Nouveau</span> signale une mesure ajoutée depuis le 16 novembre.</p>`;
+}
+const SECS=[["essentiel","L'essentiel"],["positions","Positions"],["programme","Programme"],["financement","Financement"],["parcours","Parcours"],["actualite","Actualité"]];
+function profile(){
+  const c=cById(state.open),d=DELIVERY[c.id],pr=PROFILE[c.id],p=POLLOF[c.id],pos=POS[c.id],news=NEWS[c.id]||[];
+  const ring=c.out?C:ACTIVE,i=ring.indexOf(c),prev=ring[(i-1+ring.length)%ring.length],next=ring[(i+1)%ring.length];
+  const answered=QUESTIONS.filter(q=>!/Non précisé/.test(q.cats[pos[q.k][0]])).length;
+  const fem=["arthaud","tondelier","lepen"].includes(c.id);
+  return `<button class="back" data-back>← Tous les candidats</button>
+  ${c.out?`<div class="outbanner">Candidature retirée le ${esc(c.out)}. Fiche conservée pour mémoire.</div>`:""}
+  <div class="prof-head" style="${col(c)}">
+   <div class="lower3"><span class="bloc">${BLOCS[c.b].n}</span><h2>${esc(c.n)}</h2><span class="party">${esc(c.p)}</span></div>
+   ${p?`<div class="bigpoll"><b>${num1(p.avg)}<small>%</small></b><span>moyenne ${delta(p.d)}</span></div>`:""}
+  </div>
+  <p class="lede">${esc(c.line)}</p>
+  <dl class="fiche">
+    <div><dt>Né${fem?"e":""} en</dt><dd><b>${pr.born}</b></dd></div>
+    <div><dt>Candidature</dt><dd>${esc(c.facts[0])}</dd></div>
+    <div><dt>Sondages</dt><dd>${p?`<div style="${col(c)}">${rangeBar(p)}</div><span class="party">${p.n>1?`${p.n} sondages, de ${num1(p.lo)} à ${num1(p.hi)} %`:"1 sondage"}</span>`:`<span class="party">pas de moyenne</span>`}</dd></div>
+    <div><dt>Chiffrage</dt><dd><span class="status ${stClass(d.s)}">${d.s}</span></dd></div>
+    <div class="wide"><dt>Fonction actuelle</dt><dd>${esc(pr.role)}</dd></div>
+    <div class="wide"><dt>Présidentielles passées</dt><dd>${pr.prev.length?pr.prev.map(([y,r])=>`${y} : <b class="sm">${r}</b>`).join(" · "):"Première candidature"}</dd></div>
+  </dl>
+  <div class="facts">${c.facts.slice(1).map(f=>`<span>${esc(f)}</span>`).join("")}<button class="chip" data-star="${c.id}" aria-pressed="${starred.has(c.id)}">${starred.has(c.id)?"★ Suivi":"☆ Suivre"}</button></div>
+  <nav class="secnav" aria-label="Sections de la fiche"><div class="scroller">${SECS.map(([k,l])=>`<a href="#${k}" data-jumpto="${k}">${l}</a>`).join("")}</div></nav>
+  <section class="psec" id="essentiel" style="${col(c)}"><h3>L'essentiel</h3>
+   <div class="label" style="margin-bottom:4px">Mesures phares</div>${list({...c,t:Object.fromEntries(["eco","ret","energy"].map(k=>[k,(c.t[k]||[]).slice(0,1)]))},"__all__")}
+   <div class="qa">${["ret","nuc","imm"].map(k=>qaRow(c,QUESTIONS.find(q=>q.k===k))).join("")}</div></section>
+  <section class="psec" id="positions"><h3>Positions clés <small>${answered} sur ${QUESTIONS.length} documentées</small></h3>
+   <div class="qa">${QUESTIONS.map(q=>qaRow(c,q,true)).join("")}</div></section>
+  <section class="psec" id="programme"><h3>Programme <small>${THEMES.reduce((n,[k])=>n+(c.t[k]||[]).length,0)} mesures</small></h3>
+   <div class="themes">${THEMES.map(([k,lab],j)=>{const a=c.t[k]||[],nn=a.filter(s=>s.startsWith("¤")).length;return `<details class="theme"${j<2||nn?" open":""}><summary>${lab}${nn?`<span class="new">+${nn}</span>`:""}<span class="cnt">${a.length||"—"}</span></summary><div class="body">${list(c,k)}</div></details>`}).join("")}</div></section>
+  <section class="psec" id="financement"><h3>Gouverner et financer</h3>
+   <div class="deliv"><div class="label">Méthode et chiffrage <span class="status ${stClass(d.s)}">${d.s}</span></div><div class="dl"><p>${esc(d.d)}</p>${plus(DSRC[c.id])}</div></div></section>
+  <section class="psec" id="parcours" style="${col(c)}"><h3>Parcours</h3>
+   <ol class="tl">${pr.path.map(([y,t])=>`<li><time>${esc(y)}</time>${esc(t)}</li>`).join("")}</ol></section>
+  <section class="psec" id="actualite"><h3>Actualité</h3>
+   ${news.length?`<ul class="news">${news.map(([dt,t,u])=>`<li><time>${esc(dt)}</time><p>${esc(t)}</p>${plus(u)}</li>`).join("")}</ul>`:`<p class="none">Rien de notable depuis le début novembre.</p>`}</section>
+  <div class="pager"><button data-open="${prev.id}"><small>← Précédent</small><span>${esc(prev.n)}</span></button><button data-open="${next.id}"><small>Suivant →</small><span>${esc(next.n)}</span></button></div>`;
+}
+function qaRow(c,q,link){
+  const [ci,det]=POS[c.id][q.k],cat=q.cats[ci],np=/Non précisé/.test(cat);
+  return `<div><span class="q">${link?`<button class="linkish" data-q="${q.k}">${esc(q.q)}</button>`:esc(q.q)}</span><span class="a${np?" np":""}"><b>${esc(cat)}</b>${det?`<span>${esc(det)}</span>`:""}</span></div>`;
+}
+function positions(){
+  const q=QUESTIONS.find(x=>x.k===state.q);
+  const head=`${h2("Positions","chaque candidat rangé dans une réponse type")}<p class="intro">Classement établi à partir des propositions publiées. Touchez un nom pour sa fiche.</p>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><div class="seg"><button data-pmode="groups" aria-pressed="${state.pmode==="groups"}">Par question</button><button data-pmode="matrix" aria-pressed="${state.pmode==="matrix"}">Tableau complet</button></div></div>`;
+  if(state.pmode==="matrix"){
+    return head+`<div class="mx-wrap"><table class="mx"><thead><tr><th>Candidat</th>${QUESTIONS.map(x=>`<th>${esc(x.q)}</th>`).join("")}</tr></thead><tbody>${ACTIVE.map(c=>`<tr><th><button class="linkish mxn" data-open="${c.id}" style="${col(c)}"><span class="dot"></span>${esc(c.n)}</button></th>${QUESTIONS.map(x=>{const [ci]=POS[c.id][x.k],cat=x.cats[ci];return `<td class="${/Non précisé/.test(cat)?"np":""}">${esc(cat)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="note">Faites défiler le tableau horizontalement sur téléphone.</p>`;
+  }
+  const groups=q.cats.map((cat,i)=>({cat,np:/Non précisé/.test(cat),items:ACTIVE.filter(c=>POS[c.id][q.k][0]===i)})).filter(g=>g.items.length);
+  const tot=ACTIVE.length;
+  return head+`<div class="scroller qchips">${QUESTIONS.map(x=>`<button class="chip" data-q="${x.k}" aria-pressed="${state.q===x.k}">${esc(x.q)}</button>`).join("")}</div>
+  <h3 class="qtitle">${esc(q.q)}</h3>
+  <div class="qsplit" aria-hidden="true">${groups.filter(g=>!g.np).map(g=>`<span style="flex:${g.items.length}" title="${esc(g.cat)}">${g.items.map(c=>`<i style="${col(c)}"></i>`).join("")}</span>`).join("")}</div>
+  <div class="buckets">${groups.map(g=>g.np?`<div class="bucket np"><h4>${esc(g.cat)} <small>${g.items.length}/${tot}</small></h4><div class="np-names">${g.items.map(c=>`<button data-open="${c.id}">${esc(c.n)}</button>`).join(", ")}</div></div>`
+   :`<div class="bucket"><h4>${esc(g.cat)} <small>${g.items.length}/${tot}</small></h4><div class="who-list">${g.items.map(c=>`<div class="who-row" style="${col(c)}"><button data-open="${c.id}"><span class="dot"></span>${esc(c.n)}</button><span>${esc(POS[c.id][q.k][1])}</span></div>`).join("")}</div></div>`).join("")}</div>`;
+}
+const INTRO={eco:"Salaire minimum, pouvoir d'achat, logement et droit du travail. Le débat TF1-LCI du 16 novembre, consacré à la pauvreté et au pouvoir d'achat, a ajouté plusieurs propositions.",fisc:"Comment chacun compte taxer, dépenser et réduire le déficit.",ret:"La réforme de 2023 a porté l'âge légal à 64 ans ; son application a été suspendue fin 2025. Les positions vont de 60 à 65 ans, voire à la suppression de tout âge légal. Marine Le Pen a détaillé sa réforme le 17 novembre.",energy:"Parc nucléaire, renouvelables, prix de l'énergie et adaptation. Le clivage le plus net porte sur le nucléaire : sortie (LFI, Écologistes) contre nouveaux EPR2 dans la majeure partie du champ.",immig:"Asile, régularisations, droit du sol et recours au référendum.",secu:"Police, narcotrafic, peines et fonctionnement de la justice.",europe:"Intégration européenne, Ukraine, Otan et dissuasion nucléaire.",inst:"Référendums, proportionnelle, durée du mandat présidentiel et Constitution.",educ:"Nouveau thème : école, enseignement supérieur et mesures pour les jeunes. Encore peu de candidats ont publié un volet complet."};
+function issues(){
+  const l=ACTIVE.filter(c=>(!state.bloc||c.b===state.bloc)&&(!state.follow||starred.has(c.id)));
+  const withM=l.filter(c=>(c.t[state.theme]||[]).length),without=l.filter(c=>!(c.t[state.theme]||[]).length);
+  return `<div class="scroller">${THEMES.map(([k,lab])=>`<button class="chip" data-theme="${k}" aria-pressed="${state.theme===k}">${lab}</button>`).join("")}</div>
+  ${blocChips()}
+  ${h2(THEMES.find(t=>t[0]===state.theme)[1],`${withM.length} candidats avec des mesures`)}<p class="intro">${INTRO[state.theme]}</p>
+  <div class="icards">${withM.map(c=>`<div class="icard" style="${col(c)}"><div class="who"><button class="linkish" data-open="${c.id}"><h3>${esc(c.n)}</h3></button><span class="bloc">${BLOCS[c.b].n}</span></div>${list(c,state.theme)}</div>`).join("")||`<p class="none">Aucun candidat ici.</p>`}</div>
+  ${without.length?`<p class="note"><b>Rien de publié sur ce thème :</b> ${without.map(c=>`<button class="inl" data-open="${c.id}">${esc(c.n)}</button>`).join(", ")}.</p>`:""}`;
+}
+function compare(){
+  const opt=sel=>ACTIVE.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.n)}</option>`).join("");
+  if(!ACTIVE.some(c=>c.id===state.a))state.a=ACTIVE[0].id;if(!ACTIVE.some(c=>c.id===state.b))state.b=ACTIVE[1].id;
+  const A=cById(state.a),B=cById(state.b),pa=pollOf(A),pb=pollOf(B);
+  const qcell=(X,q)=>{const [ci,det]=POS[X.id][q.k];return `<div class="ccell" style="${col(X)}"><div class="who">${esc(X.n)}</div><b>${esc(q.cats[ci])}</b>${det?`<div class="party">${esc(det)}</div>`:""}</div>`};
+  const vs=(X,p)=>`<div class="vs-side" style="${col(X)}"><span class="bloc">${BLOCS[X.b].n}</span><b>${esc(X.n)}</b><span class="vs-num">${p==null?"—":num1(p)+"<small>%</small>"}</span></div>`;
+  return `${h2("Face à face","positions clés, puis programme thème par thème")}
+  <div class="cmp-pick"><select id="selA" aria-label="Premier candidat">${opt(state.a)}</select><select id="selB" aria-label="Second candidat">${opt(state.b)}</select></div>
+  <div class="vs">${vs(A,pa)}<span class="vs-x">VS</span>${vs(B,pb)}</div>
+  <div class="crow"><h3>Positions clés</h3>${QUESTIONS.map(q=>`<div style="margin-bottom:12px"><div class="label" style="margin-bottom:4px">${esc(q.q)}</div><div class="cgrid">${qcell(A,q)}${qcell(B,q)}</div></div>`).join("")}</div>
+  <div class="deliv"><div class="label">Chiffrage</div><p><b>${esc(A.n)}</b> <span class="status ${stClass(DELIVERY[A.id].s)}">${DELIVERY[A.id].s}</span> · <b>${esc(B.n)}</b> <span class="status ${stClass(DELIVERY[B.id].s)}">${DELIVERY[B.id].s}</span></p></div>
+  ${THEMES.map(([k,lab])=>`<div class="crow"><h3>${lab}</h3><div class="cgrid">
+   <div class="ccell" style="${col(A)}"><div class="who">${esc(A.n)}</div>${list(A,k)}</div>
+   <div class="ccell" style="${col(B)}"><div class="who">${esc(B.n)}</div>${list(B,k)}</div></div></div>`).join("")}`;
+}
+function polls(){
+  const LP=cById("lepen");
+  const avgRows=POLLS.map(([n,pt,b,avg,cnt,lo,hi,d,id],i)=>{const c=id&&cById(id),out=c&&c.out;
+    return `${i===2?`<div class="qline"><span>Ligne de qualification · les deux premiers accèdent au second tour</span></div>`:""}<div class="pr2${out?" out":""}" style="--c:var(${BLOCS[b].c})"><span class="rk">${i+1}</span><span class="nm">${id?`<button class="linkish" data-open="${id}">${n}</button>`:n}<small>${pt}</small></span><span class="v">${num1(avg)}<small>%</small></span><span class="dl2">${delta(d)}</span>${rangeBar({avg,lo,hi})}<span class="meta">${cnt>1?`${cnt} sondages · de ${num1(lo)} à ${num1(hi)} %`:"1 sondage (Elabe, 15 nov.)"}</span></div>`}).join("");
+  const latest=`<div class="mx-wrap lt-wrap"><table class="lt"><thead><tr><th>Candidat</th>${LATEST.cols.map(([inst,dt,n,u])=>`<th><a href="${esc(u)}" target="_blank" rel="noopener">${inst}</a><small>${dt}${n?` · ${n.toLocaleString("fr-FR")} pers.`:""}</small></th>`).join("")}</tr></thead><tbody>${LATEST.rows.map(([id,v])=>{const c=cById(id);return `<tr style="${col(c)}"><th><button class="linkish mxn" data-open="${id}"><span class="dot"></span>${esc(c.n)}</button></th>${v.map(x=>`<td class="${x?"":"na"}">${x?esc(x):"·"}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`;
+  const duels=SECOND.map(([opp,l])=>{const c=cById(SECOND_ID[opp]),av=l.reduce((s,r)=>s+r[2],0)/l.length;return `<div class="duel"><div class="duel-h"><b style="${col(LP)}">Le Pen</b><span>contre</span><button class="linkish" data-open="${c.id}" style="${col(c)}"><b>${esc(c.n)}</b></button><small>${l.length} sondage${l.length>1?"s":""} · Le Pen en moyenne ${num1(av)} %</small></div>
+   ${l.map(([inst,dt,a,b])=>`<div class="split"><span class="sp-l" style="width:${a}%;${col(LP)}">${num(a)}</span><span class="sp-r" style="width:${b}%;${col(c)}">${num(b)}</span><span class="sp-mid"></span></div><div class="sp-src">${inst} · ${dt} 2026</div>`).join("")}</div>`}).join("");
+  const hb=(l,max,fn)=>l.map(([k,v])=>`<div class="hb">${fn(k)}<span class="hb-bar"><i style="width:${v/max*100}%"></i></span><b>${v} %</b></div>`).join("");
+  return `<div class="polls"><div style="min-width:0">
+  ${h2("Intentions de vote · 1er tour","moyenne France-Vote au 10 novembre")}
+  <p class="intro">Le trait marque la moyenne, la bande l'écart entre le plus bas et le plus haut sondage des 120 derniers jours.</p>
+  ${avgRows}
+  <p class="note">Source : <a href="https://www.france-vote.fr/sondages" target="_blank" rel="noopener">France-Vote</a>. L'évolution compare avec les 120 jours précédents. Les instituts testent des configurations différentes : les totaux ne font pas 100 %.</p>
+  ${h2("Les derniers sondages","fourchettes selon les hypothèses testées")}
+  ${latest}
+  <p class="note">Ifop-Fiducial pour TF1, LCI, Le Figaro et Sud Radio : Le Pen et Mélenchon qualifiés dans toutes les hypothèses ; Mélenchon devance le troisième de 4 à 8 points. Attal monte à 9 % si Philippe n'est pas candidat. Report des électeurs de Retailleau s'il se retirait : 39 % vers Lisnard, 33 % vers Le Pen, 28 % vers Philippe.</p>
+  ${h2("Second tour","duels testés en octobre 2026")}
+  <div class="duels">${duels}</div>
+  <p class="note">Aucun duel de second tour n'a été publié en novembre dans les sources consultées. Source : <a href="${esc(U.T2)}" target="_blank" rel="noopener">compilation Wikipédia des sondages</a>.</p>
+  </div>
+  <div style="min-width:0">
+  <div class="panel"><h3>Où en est la course</h3><ul>
+   <li><b>Le duel Le Pen–Mélenchon se dessine.</b> Marine Le Pen recueille 32 à 36 % chez Ifop-Fiducial, Jean-Luc Mélenchon 17 à 19,5 %. Édouard Philippe est donné de 10 à 15 %.</li>
+   <li><b>Lisnard perce à droite.</b> Jusqu'à 12 % chez Ifop, 10 à 12 % chez OpinionWay : il devance désormais Bruno Retailleau (4 à 7 %).</li>
+   <li><b>Primaire à droite et au centre.</b> Le 17 novembre, les équipes d'Attal, Retailleau et Lisnard se sont accordées sur un vote électronique en janvier (17 et 24, ou 24 et 31), avec une participation envisagée de 2 €. Rien n'est signé ; Philippe refuse toujours.</li>
+   <li><b>La gauche se resserre.</b> Ruffin s'est retiré le 21 novembre. Tondelier s'est dite prête le 18 novembre à une coalition autour de Mélenchon ; Génération.s l'a rejoint le 23 novembre.</li>
+   <li><b>Nouveau candidat.</b> Dominique de Villepin s'est déclaré le 20 novembre (2 % en moyenne).</li>
+  </ul></div>
+  <div class="panel"><h3>Calendrier</h3><ol class="cal">
+   <li><time>Décembre</time>Grand meeting de David Lisnard à Lyon</li>
+   <li><time>10–13 déc.</time>Vote des adhérents écologistes : candidature autonome, Mélenchon ou Glucksmann</li>
+   <li><time>17 · 24 · 31 janv.</time>Primaire de la droite et du centre envisagée (deux tours)</li>
+   <li class="key"><time>12 mars 2027</time>Fin du dépôt des parrainages, 18 h</li>
+   <li><time>26 mars</time>Liste officielle publiée au plus tard</li>
+   <li class="key"><time>18 avril</time>Premier tour</li>
+   <li class="key"><time>2 mai</time>Second tour</li>
+  </ol></div>
+  <div class="panel"><h3>Choix définitif ?</h3><p class="pnote">Part des électeurs de chaque candidat sûrs de leur choix (Ifop-Fiducial, 13–16 nov.)</p>
+   ${hb(CERT,100,id=>{const c=cById(id);return `<button class="linkish hb-n" data-open="${id}" style="${col(c)}">${esc(c.n)}</button>`})}</div>
+  <div class="panel"><h3>Ce qui pèse dans le vote</h3><p class="pnote">Enjeux jugés importants (Ifop-Fiducial, 13–16 nov.). La dette publique gagne 21 points depuis 2021, l'environnement en perd 13.</p>
+   ${hb(CONCERNS,100,k=>`<span class="hb-n">${esc(k)}</span>`)}</div>
+  <div class="panel"><h3>Lire les sondages si tôt</h3><ul>
+   <li>À près de cinq mois du scrutin, les intentions de vote peuvent encore bouger de plusieurs points, et la liste des candidats n'est pas arrêtée.</li>
+   <li>Moins de la moitié des électeurs de Philippe, Attal, Lisnard et Glucksmann se disent sûrs de leur choix, contre plus de 85 % pour Le Pen et Mélenchon.</li>
+   <li>Les marges d'erreur vont de ±1,5 à ±3,5 points selon le score.</li>
+  </ul></div></div></div>`;
+}
+document.addEventListener("click",e=>{
+  const j=e.target.closest("[data-jumpto]");if(j){e.preventDefault();const el=document.getElementById(j.dataset.jumpto);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
+  const t=e.target.closest("button,[data-open]");if(!t)return;
+  if(t.dataset.v){state.view=t.dataset.v;state.open=null;render();scrollTo(0,0);return}
+  if(t.dataset.star){e.stopPropagation();const id=t.dataset.star;starred.has(id)?starred.delete(id):starred.add(id);saveStars();render();return}
+  if(t.dataset.bloc!==undefined){state.bloc=t.dataset.bloc||null;render();return}
+  if(t.hasAttribute("data-follow")){state.follow=!state.follow;render();return}
+  if(t.dataset.sort){state.sort=t.dataset.sort;render();return}
+  if(t.dataset.theme){state.theme=t.dataset.theme;render();return}
+  if(t.dataset.pmode){state.pmode=t.dataset.pmode;render();return}
+  if(t.dataset.q){state.view="pos";state.open=null;state.q=t.dataset.q;state.pmode="groups";render();scrollTo(0,0);return}
+  if(t.hasAttribute("data-back")){state.open=null;render();return}
+  if(t.dataset.open){state.view="cands";state.open=t.dataset.open;render();scrollTo(0,0);return}
+});
+document.addEventListener("keydown",e=>{const t=e.target.closest(".row-c[data-open]");if(t&&(e.key==="Enter"||e.key===" ")&&e.target===t){e.preventDefault();state.open=t.dataset.open;render();scrollTo(0,0)}});
+document.addEventListener("change",e=>{if(e.target.id==="selA"){state.a=e.target.value;render()}if(e.target.id==="selB"){state.b=e.target.value;render()}});
+render();
