@@ -56,7 +56,7 @@ function topBars(){
   const top=ACTIVE.filter(c=>pollOf(c)!=null).sort((a,b)=>pollOf(b)-pollOf(a)).slice(0,5);
   return `<section class="scoreboard"><div class="sb-head"><span class="sb-title">Le rapport de force</span><button class="sb-more" data-v="polls">Tous les sondages →</button></div>
    ${top.map((c,i)=>`<button class="sb-row" data-open="${c.id}" style="${col(c)}"><span class="sb-rank">${i+1}</span><span class="sb-name">${esc(c.n)}</span><span class="sb-bar"><i style="width:${pollOf(c)/S*100}%"></i></span><span class="sb-val">${num1(pollOf(c))}<small>%</small></span></button>`).join("")}
-   <p class="sb-note">Moyenne France-Vote au 10 nov. · Ifop-Fiducial (13–16 nov.) : Le Pen 32–36 %, Mélenchon 17–19,5 %, qualifiés dans toutes les hypothèses.</p></section>`;
+   <p class="sb-note">Moyenne des ${NOVP.length} sondages publiés du 12 au 26 novembre. Dernier en date : OpinionWay (26 nov.), Le Pen 33 %, Mélenchon 16 %, Lisnard 12 %, Philippe 8 %.</p></section>`;
 }
 function cands(){
   const l=filtered();
@@ -73,7 +73,7 @@ function cands(){
      <div class="meta"><div class="pbar"><i style="width:${p?Math.min(p/S*100,100):0}%"></i></div><span class="status ${stClass(d.s)}">${d.s}</span></div></div>`}).join(""):`<p class="none">Aucun candidat ici. Touchez ☆ pour suivre un candidat.</p>`}</div>
   ${OUT.length&&!state.bloc&&!state.follow?`<div class="withdrawn"><span class="label">Retirés</span>${OUT.map(c=>`<button data-open="${c.id}">${esc(c.n)} <small>${esc(c.out)}</small></button>`).join("")}</div>`:""}
   <p class="others"><b>Également déclarés, pas encore couverts :</b> ${OTHERS2}. Le site presidentielle-2027.com recense 36 personnalités au 24 novembre.</p>
-  <p class="note">Pourcentage : moyenne France-Vote des sondages jusqu'au 10 novembre 2026 (Teddy Riner : sondage Elabe du 15 novembre). L'étiquette indique jusqu'où le programme est chiffré. <span class="new">Nouveau</span> signale une mesure ajoutée depuis le 16 novembre.</p>`;
+  <p class="note">Pourcentage : moyenne des sondages de novembre (12–26 nov.) pour les sept premiers ; moyenne France-Vote au 10 novembre pour les autres. L'étiquette indique jusqu'où le programme est chiffré. <span class="new">Nouveau</span> signale une mesure ajoutée depuis le 16 novembre.</p>`;
 }
 const SECS=[["essentiel","L'essentiel"],["positions","Positions"],["programme","Programme"],["financement","Financement"],["parcours","Parcours"],["actualite","Actualité"]];
 function profile(){
@@ -159,28 +159,33 @@ function compare(){
 }
 function polls(){
   const LP=cById("lepen");
-  const avgRows=POLLS.map(([n,pt,b,avg,cnt,lo,hi,d,id],i)=>{const c=id&&cById(id),out=c&&c.out;
-    return `${i===2?`<div class="qline"><span>Ligne de qualification · les deux premiers accèdent au second tour</span></div>`:""}<div class="pr2${out?" out":""}" style="--c:var(${BLOCS[b].c})"><span class="rk">${i+1}</span><span class="nm">${id?`<button class="linkish" data-open="${id}">${n}</button>`:n}<small>${pt}</small></span><span class="v">${num1(avg)}<small>%</small></span><span class="dl2">${delta(d)}</span>${rangeBar({avg,lo,hi})}<span class="meta">${cnt>1?`${cnt} sondages · de ${num1(lo)} à ${num1(hi)} %`:"1 sondage (Elabe, 15 nov.)"}</span></div>`}).join("");
-  const latest=`<div class="mx-wrap lt-wrap"><table class="lt"><thead><tr><th>Candidat</th>${LATEST.cols.map(([inst,dt,n,u])=>`<th><a href="${esc(u)}" target="_blank" rel="noopener">${inst}</a><small>${dt}${n?` · ${n.toLocaleString("fr-FR")} pers.`:""}</small></th>`).join("")}</tr></thead><tbody>${LATEST.rows.map(([id,v])=>{const c=cById(id);return `<tr style="${col(c)}"><th><button class="linkish mxn" data-open="${id}"><span class="dot"></span>${esc(c.n)}</button></th>${v.map(x=>`<td class="${x?"":"na"}">${x?esc(x):"·"}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`;
+  const row=(i,c,avg,n,lo,hi,d,meta,qual)=>`${qual?`<div class="qline"><span>Ligne de qualification · les deux premiers accèdent au second tour</span></div>`:""}<div class="pr2${c&&c.out?" out":""}" style="${c?col(c):""}"><span class="rk">${i+1}</span><span class="nm">${c?`<button class="linkish" data-open="${c.id}">${esc(c.n)}</button>`:n}<small>${c?esc(c.p):""}</small></span><span class="v">${num1(avg)}<small>%</small></span><span class="dl2">${delta(d)}</span>${rangeBar({avg,lo,hi})}<span class="meta">${meta}</span></div>`;
+  const novRows=NOVAVG.map((r,i)=>row(i,cById(r.id),r.avg,r.n,r.lo,r.hi,r.d,`${r.n} sondages · de ${num1(r.lo)} à ${num1(r.hi)} %`,i===2)).join("");
+  const novIds=new Set(NOVAVG.map(r=>r.id));
+  const restRows=POLLS.filter(p=>!novIds.has(p[8])).map(([n,pt,b,avg,cnt,lo,hi,d,id],i)=>`<div class="pr2 small${id&&cById(id).out?" out":""}" style="--c:var(${BLOCS[b].c})"><span class="nm">${id?`<button class="linkish" data-open="${id}">${n}</button>`:n}<small>${pt}</small></span><span class="v">${num1(avg)}<small>%</small></span>${rangeBar({avg,lo,hi})}<span class="meta">${cnt>1?`${cnt} sondages · de ${num1(lo)} à ${num1(hi)} %`:"1 sondage (Elabe, 15 nov.)"}</span></div>`).join("");
+  const latest=`<div class="mx-wrap lt-wrap"><table class="lt"><thead><tr><th>Candidat</th>${NOVP.map(([inst,dt,u])=>`<th><a href="${esc(u)}" target="_blank" rel="noopener">${inst}</a><small>${dt}</small></th>`).join("")}</tr></thead><tbody>${NOVAVG.map(({id})=>{const c=cById(id);return `<tr style="${col(c)}"><th><button class="linkish mxn" data-open="${id}"><span class="dot"></span>${esc(c.n)}</button></th>${NOVP.map(p=>{const x=p[3][id];return `<td class="${x!=null?"":"na"}">${x!=null?num(x):"·"}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>`;
   const duels=SECOND.map(([opp,l])=>{const c=cById(SECOND_ID[opp]),av=l.reduce((s,r)=>s+r[2],0)/l.length;return `<div class="duel"><div class="duel-h"><b style="${col(LP)}">Le Pen</b><span>contre</span><button class="linkish" data-open="${c.id}" style="${col(c)}"><b>${esc(c.n)}</b></button><small>${l.length} sondage${l.length>1?"s":""} · Le Pen en moyenne ${num1(av)} %</small></div>
-   ${l.map(([inst,dt,a,b])=>`<div class="split"><span class="sp-l" style="width:${a}%;${col(LP)}">${num(a)}</span><span class="sp-r" style="width:${b}%;${col(c)}">${num(b)}</span><span class="sp-mid"></span></div><div class="sp-src">${inst} · ${dt} 2026</div>`).join("")}</div>`}).join("");
+   ${l.map(([inst,dt,a,b])=>`<div class="split"><span class="sp-l" style="width:${a}%;${col(LP)}">${num(a)}</span><span class="sp-r" style="width:${b}%;${col(c)}">${num(b)}</span><span class="sp-mid"></span></div><div class="sp-src">${inst} · ${dt}</div>`).join("")}</div>`}).join("");
   const hb=(l,max,fn)=>l.map(([k,v])=>`<div class="hb">${fn(k)}<span class="hb-bar"><i style="width:${v/max*100}%"></i></span><b>${v} %</b></div>`).join("");
   return `<div class="polls"><div style="min-width:0">
-  ${h2("Intentions de vote · 1er tour","moyenne France-Vote au 10 novembre")}
-  <p class="intro">Le trait marque la moyenne, la bande l'écart entre le plus bas et le plus haut sondage des 120 derniers jours.</p>
-  ${avgRows}
-  <p class="note">Source : <a href="https://www.france-vote.fr/sondages" target="_blank" rel="noopener">France-Vote</a>. L'évolution compare avec les 120 jours précédents. Les instituts testent des configurations différentes : les totaux ne font pas 100 %.</p>
-  ${h2("Les derniers sondages","fourchettes selon les hypothèses testées")}
+  ${h2("Intentions de vote · 1er tour",`moyenne des ${NOVP.length} sondages publiés du 12 au 26 novembre`)}
+  <p class="intro">Le trait marque la moyenne, la bande l'écart entre le plus bas et le plus haut sondage. La flèche compare avec la moyenne France-Vote du 10 novembre.</p>
+  ${novRows}
+  <p class="note">Calcul : moyenne simple de la première hypothèse publiée par chaque institut, d'après le relevé d'<a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a> (28 nov.) et les articles cités dans le tableau ci-dessous. Les instituts testent des configurations différentes : les totaux ne font pas 100 %.</p>
+  ${h2("Autres candidats","moyenne France-Vote au 10 novembre")}
+  <p class="intro">Pour les candidats sous 5 %, je n'ai pas encore les chiffres détaillés de novembre.</p>
+  ${restRows}
+  ${h2("Sondage par sondage","première hypothèse de chaque institut, en %")}
   ${latest}
-  <p class="note">Ifop-Fiducial pour TF1, LCI, Le Figaro et Sud Radio : Le Pen et Mélenchon qualifiés dans toutes les hypothèses ; Mélenchon devance le troisième de 4 à 8 points. Attal monte à 9 % si Philippe n'est pas candidat. Report des électeurs de Retailleau s'il se retirait : 39 % vers Lisnard, 33 % vers Le Pen, 28 % vers Philippe.</p>
-  ${h2("Second tour","duels testés en octobre 2026")}
+  <p class="note">Le dernier sondage OpinionWay pour CNews et le JDD (26 nov.) place Lisnard troisième à 12 %, devant Philippe (8 %). Chez Ifop-Fiducial (13–16 nov.), selon les hypothèses : Le Pen 32–36 %, Mélenchon 17–19,5 %, Philippe 10–15 %, Lisnard jusqu'à 12 % ; Attal monte à 9 % si Philippe n'est pas candidat. Report des électeurs de Retailleau s'il se retirait : 39 % vers Lisnard, 33 % vers Le Pen, 28 % vers Philippe.</p>
+  ${h2("Second tour","duels testés en octobre et novembre")}
   <div class="duels">${duels}</div>
-  <p class="note">Aucun duel de second tour n'a été publié en novembre dans les sources consultées. Source : <a href="${esc(U.T2)}" target="_blank" rel="noopener">compilation Wikipédia des sondages</a>.</p>
+  <p class="note">Novembre : OpinionWay (26 nov.) et Harris Interactive (22 nov.), d'après <a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a>. Octobre : <a href="${esc(U.T2)}" target="_blank" rel="noopener">compilation Wikipédia</a>.</p>
   </div>
   <div style="min-width:0">
   <div class="panel"><h3>Où en est la course</h3><ul>
-   <li><b>Le duel Le Pen–Mélenchon se dessine.</b> Marine Le Pen recueille 32 à 36 % chez Ifop-Fiducial, Jean-Luc Mélenchon 17 à 19,5 %. Édouard Philippe est donné de 10 à 15 %.</li>
-   <li><b>Lisnard perce à droite.</b> Jusqu'à 12 % chez Ifop, 10 à 12 % chez OpinionWay : il devance désormais Bruno Retailleau (4 à 7 %).</li>
+   <li><b>Le Pen loin devant, Mélenchon deuxième.</b> En moyenne sur novembre, Marine Le Pen est à ${num1(NOVAVG[0].avg)} % et Jean-Luc Mélenchon à ${num1(NOVAVG[1].avg)} %. Au second tour, Le Pen l'emporterait contre tous les adversaires testés ; le duel le plus serré l'oppose à Lisnard (55–45, OpinionWay).</li>
+   <li><b>Lisnard double Philippe.</b> Le maire de Cannes est troisième à 12 % dans le dernier OpinionWay (26 nov.) ; Édouard Philippe tombe à 8 %, Retailleau et Attal à 4 %.</li>
    <li><b>Primaire à droite et au centre.</b> Le 17 novembre, les équipes d'Attal, Retailleau et Lisnard se sont accordées sur un vote électronique en janvier (17 et 24, ou 24 et 31), avec une participation envisagée de 2 €. Rien n'est signé ; Philippe refuse toujours.</li>
    <li><b>La gauche se resserre.</b> Ruffin s'est retiré le 21 novembre. Tondelier s'est dite prête le 18 novembre à une coalition autour de Mélenchon ; Génération.s l'a rejoint le 23 novembre.</li>
    <li><b>Nouveau candidat.</b> Dominique de Villepin s'est déclaré le 20 novembre (2 % en moyenne).</li>

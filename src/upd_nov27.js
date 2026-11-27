@@ -96,7 +96,7 @@ add("philippe","europe","Renforcer les capacités de défense européennes ; ren
  p.facts=["Déclaré en sept. 2024","Programme « volume 1 » le 18 nov.","Refuse la primaire"];}
 POS.philippe.imm=[2,"Diviser l'immigration par deux ; fin de l'accord de 1968"];
 DELIVERY.philippe.d+=" Le « volume 1 » du 18 novembre (fin des 35 heures, statut de la fonction publique restreint) n'est pas chiffré.";
-news("philippe",[["19 nov. 2026","Logement : flat tax de 30 % sur les loyers, moratoire de cinq ans sur les passoires thermiques, 400 000 logements par an.",U.P27],["18 nov. 2026","Présente le « volume 1 » de son programme : fin des 35 heures, privatisation de France Travail, immigration divisée par deux, retraite à 65 ans.",U.PH18],["16 nov. 2026","Absent du débat TF1-LCI, retenu au Havre.",U.DEB]]);
+news("philippe",[["26 nov. 2026","Chute à 8 % dans le sondage OpinionWay pour CNews et le JDD, désormais derrière Lisnard (12 %).",U.JDD],["19 nov. 2026","Logement : flat tax de 30 % sur les loyers, moratoire de cinq ans sur les passoires thermiques, 400 000 logements par an.",U.P27],["18 nov. 2026","Présente le « volume 1 » de son programme : fin des 35 heures, privatisation de France Travail, immigration divisée par deux, retraite à 65 ans.",U.PH18],["16 nov. 2026","Absent du débat TF1-LCI, retenu au Havre.",U.DEB]]);
 
 // ---- Raphaël Glucksmann : « 100 jours de la révolution écologique » (9 nov.)
 add("glucksmann","energy","« 100 jours de la révolution écologique » : 200 Md€ d'investissements publics lancés dès le début du mandat",
@@ -137,7 +137,7 @@ news("retailleau",[["18 nov. 2026","Recule dans le baromètre Ifop-Fiducial : 4 
 
 // ---- David Lisnard
 {const l=cOf("lisnard");l.line="Maire de Cannes ; a quitté LR le 31 mars 2026. Percée dans les sondages de novembre (jusqu'à 12 %), il double Bruno Retailleau et rejoint Édouard Philippe dans certaines hypothèses. Favorable à une primaire ouverte ; grand meeting prévu à Lyon en décembre.";l.facts=["Déclaré le 31 mars 2026","Percée en novembre"];}
-news("lisnard",[["18 nov. 2026","Jusqu'à 12 % dans le baromètre Ifop-Fiducial ; 39 % des électeurs de Retailleau se reporteraient sur lui.",U.IFOP],["17 nov. 2026","Accord de principe sur une primaire en janvier ; son équipe prévient qu'« aucun accord n'a été conclu ».",U.PRIM],["12 nov. 2026","Testé pour la première fois par OpinionWay : 10 à 12 %.",U.OW]]);
+news("lisnard",[["26 nov. 2026","Troisième dans le sondage OpinionWay pour CNews et le JDD avec 12 %, devant Philippe (8 %) ; 45 % au second tour face à Le Pen.",U.JDD],["18 nov. 2026","Jusqu'à 12 % dans le baromètre Ifop-Fiducial ; 39 % des électeurs de Retailleau se reporteraient sur lui.",U.IFOP],["17 nov. 2026","Accord de principe sur une primaire en janvier ; son équipe prévient qu'« aucun accord n'a été conclu ».",U.PRIM],["12 nov. 2026","Testé pour la première fois par OpinionWay : 10 à 12 %.",U.OW]]);
 
 // ---- Marine Tondelier
 {const t=cOf("tondelier");t.line="Secrétaire nationale des Écologistes. Le 18 novembre, elle s'est dite « prête » à une coalition autour de Jean-Luc Mélenchon, sous conditions (programme partagé, accord de gouvernement, législatives). Les adhérents trancheront du 10 au 13 décembre : candidature autonome, soutien à Mélenchon ou rapprochement avec Glucksmann.";
@@ -154,15 +154,28 @@ const OTHERS2="Olivier Becht (« Le Projet France »), Natacha Polony, Gilles Pl
 // ---- Sondages
 POLLS.forEach(r=>{if(r[0]==="Dominique de Villepin")r[8]="villepin";if(r[8]==="ruffin")r[1]="Debout ! · retiré le 21 nov."});
 POLLOF.villepin={avg:2.0,n:12,lo:1,hi:3.6,d:-1.2};
-// Derniers sondages publiés (fourchettes selon les hypothèses testées)
-const LATEST={cols:[["Ifop-Fiducial","13–16 nov.",1690,U.IFOP],["Elabe","12–13 nov.",1500,U.ELABE],["OpinionWay","publié 12 nov.",null,U.OW],["Cluster17","9–10 nov.",1164,U.CL17]],
- rows:[["lepen",["32–36","31–33",null,"30,5"]],["melenchon",["17–19,5",null,null,"20"]],["philippe",["10–15","13–15",null,"13,5"]],["glucksmann",[null,"13,5",null,"11"]],["lisnard",["≤ 12","8–10,5","10–12","10"]],["retailleau",["4–7",null,null,null]],["attal",["4–5",null,null,null]],["riner",[null,"4,5",null,null]]]};
-// Second tour : [duel, [[institut, dates, Le Pen, adversaire]]]
-const SECOND=[["Mélenchon",[["Elabe","14–16 oct.",69,31],["YouGov","12–15 oct.",68,32],["OpinionWay","13–14 oct.",68,32],["Harris Interactive","5–8 oct.",67,33]]],
- ["Philippe",[["Elabe","14–16 oct.",52.5,47.5],["YouGov","12–15 oct.",52,48],["OpinionWay","13–14 oct.",56,44],["Harris Interactive","5–8 oct.",56,44]]],
- ["Glucksmann",[["Elabe","14–16 oct.",53.5,46.5],["YouGov","12–15 oct.",55,45],["OpinionWay","13–14 oct.",56,44]]],
- ["Attal",[["YouGov","12–15 oct.",55,45]]]];
-const SECOND_ID={"Mélenchon":"melenchon","Philippe":"philippe","Glucksmann":"glucksmann","Attal":"attal"};
+// Sondages de novembre (première hypothèse de chaque institut, relevé EPOC Info au 28 nov.)
+U.EPOC="https://epocinfo.fr/ep2027.php";
+U.JDD="https://www.lejdd.fr/politique/presidentielle-2027-philippe-en-chute-libre-lisnard-toujours-plus-haut-les-lecons-dun-nouveau-sondage-189777";
+const NOVP=[ // [institut, date de publication, url, {id:score}]
+ ["OpinionWay","26 nov.",U.JDD,{lepen:33,melenchon:16,philippe:8,glucksmann:10,lisnard:12,attal:4,retailleau:4}],
+ ["Harris Interactive","22 nov.",U.EPOC,{lepen:31,melenchon:18,philippe:9,glucksmann:11,lisnard:11,attal:4,retailleau:4}],
+ ["Ifop","21 nov.",U.EPOC,{lepen:37,melenchon:18,philippe:19,glucksmann:13}],
+ ["YouGov","19 nov.",U.EPOC,{lepen:32,melenchon:19,philippe:8,glucksmann:9,lisnard:9,attal:5,retailleau:6}],
+ ["Ifop-Fiducial","18 nov.",U.IFOP,{lepen:32,melenchon:17,philippe:10,glucksmann:8,lisnard:8,attal:4.5,retailleau:4}],
+ ["Elabe","15 nov.",U.ELABE,{lepen:33,melenchon:17,philippe:15,glucksmann:13.5,retailleau:6}],
+ ["OpinionWay","13 nov.",U.OW,{lepen:34,melenchon:17,philippe:11,glucksmann:11,lisnard:10,attal:4,retailleau:4}],
+ ["Cluster17","12 nov.",U.CL17,{lepen:30.5,melenchon:20.5,glucksmann:10,lisnard:10,retailleau:5.5}]];
+// Moyenne de novembre, comparée à la moyenne France-Vote du 10 nov.
+const NOVAVG=["lepen","melenchon","philippe","glucksmann","lisnard","retailleau","attal"].map(id=>{const v=NOVP.map(p=>p[3][id]).filter(x=>x!=null),avg=v.reduce((s,x)=>s+x,0)/v.length,fv=(POLLOF[id]||{}).avg;
+ return {id,avg:Math.round(avg*10)/10,n:v.length,lo:Math.min(...v),hi:Math.max(...v),d:fv!=null?Math.round((avg-fv)*10)/10:null}}).sort((a,b)=>b.avg-a.avg);
+NOVAVG.forEach(r=>{POLLOF[r.id]={avg:r.avg,n:r.n,lo:r.lo,hi:r.hi,d:r.d,nov:true}});
+// Second tour : [adversaire, [[institut, date, Le Pen, adversaire, mois]]]
+const SECOND=[["Mélenchon",[["OpinionWay","26 nov.",69,31],["Harris Interactive","22 nov.",65,35],["Elabe","14–16 oct.",69,31],["OpinionWay","13–14 oct.",68,32]]],
+ ["Lisnard",[["OpinionWay","26 nov.",55,45]]],
+ ["Philippe",[["OpinionWay","26 nov.",59,41],["Elabe","14–16 oct.",52.5,47.5],["YouGov","12–15 oct.",52,48],["Harris Interactive","5–8 oct.",56,44]]],
+ ["Glucksmann",[["OpinionWay","26 nov.",58,42],["Elabe","14–16 oct.",53.5,46.5],["YouGov","12–15 oct.",55,45]]]];
+const SECOND_ID={"Mélenchon":"melenchon","Philippe":"philippe","Glucksmann":"glucksmann","Attal":"attal","Lisnard":"lisnard"};
 // Ifop-Fiducial 13–16 nov. : certitude du choix et préoccupations
 const CERT=[["lepen",88],["melenchon",85],["philippe",47],["attal",47],["lisnard",44],["glucksmann",41]];
 const CONCERNS=[["Santé",79],["Pouvoir d'achat et salaires",75],["Sécurité",70],["Éducation",68],["Dette publique",61],["Terrorisme",59],["Chômage",52],["Immigration clandestine",51],["Environnement et climat",40]];
