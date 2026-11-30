@@ -178,4 +178,4 @@ const SECOND_ID={"Mélenchon":"melenchon","Philippe":"philippe","Glucksmann":"gl
 // Ifop-Fiducial 13–16 nov. : certitude du choix et préoccupations
 const CERT=[["lepen",88],["melenchon",85],["philippe",47],["attal",47],["lisnard",44],["glucksmann",41]];
 const CONCERNS=[["Santé",79],["Pouvoir d'achat et salaires",75],["Sécurité",70],["Éducation",68],["Dette publique",61],["Terrorisme",59],["Chômage",52],["Immigration clandestine",51],["Environnement et climat",40]];
-const UPDATED="27 novembre 2026";
+let UPDATED="27 novembre 2026";

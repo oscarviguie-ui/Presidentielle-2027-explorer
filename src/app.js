@@ -56,7 +56,7 @@ function topBars(){
   const top=ACTIVE.filter(c=>pollOf(c)!=null).sort((a,b)=>pollOf(b)-pollOf(a)).slice(0,5);
   return `<section class="scoreboard"><div class="sb-head"><span class="sb-title">Le rapport de force</span><button class="sb-more" data-v="polls">Tous les sondages →</button></div>
    ${top.map((c,i)=>`<button class="sb-row" data-open="${c.id}" style="${col(c)}"><span class="sb-rank">${i+1}</span><span class="sb-name">${esc(c.n)}</span><span class="sb-bar"><i style="width:${pollOf(c)/S*100}%"></i></span><span class="sb-val">${num1(pollOf(c))}<small>%</small></span></button>`).join("")}
-   <p class="sb-note">Moyenne des ${NOVP.length} sondages publiés du 12 au 26 novembre. Dernier en date : OpinionWay (26 nov.), Le Pen 33 %, Mélenchon 16 %, Lisnard 12 %, Philippe 8 %.</p></section>`;
+   <p class="sb-note">Moyenne des ${NOVP.length} sondages publiés du 12 au 26 novembre. Aucun nouveau sondage publié depuis. Dernier en date : OpinionWay (26 nov.), Le Pen 33 %, Mélenchon 16 %, Lisnard 12 %, Philippe 8 %.</p></section>`;
 }
 function cands(){
   const l=filtered();
@@ -186,11 +186,12 @@ function polls(){
   <div class="panel"><h3>Où en est la course</h3><ul>
    <li><b>Le Pen loin devant, Mélenchon deuxième.</b> En moyenne sur novembre, Marine Le Pen est à ${num1(NOVAVG[0].avg)} % et Jean-Luc Mélenchon à ${num1(NOVAVG[1].avg)} %. Au second tour, Le Pen l'emporterait contre tous les adversaires testés ; le duel le plus serré l'oppose à Lisnard (55–45, OpinionWay).</li>
    <li><b>Lisnard double Philippe.</b> Le maire de Cannes est troisième à 12 % dans le dernier OpinionWay (26 nov.) ; Édouard Philippe tombe à 8 %, Retailleau et Attal à 4 %.</li>
-   <li><b>Primaire à droite et au centre.</b> Le 17 novembre, les équipes d'Attal, Retailleau et Lisnard se sont accordées sur un vote électronique en janvier (17 et 24, ou 24 et 31), avec une participation envisagée de 2 €. Rien n'est signé ; Philippe refuse toujours.</li>
+   <li><b>Primaire à droite et au centre.</b> Le 17 novembre, les équipes d'Attal, Retailleau et Lisnard se sont accordées sur un vote électronique en janvier (17 et 24, ou 24 et 31), avec une participation envisagée de 2 €. Rien n'est signé ; Philippe refuse toujours. Le 28 novembre, Attal a exclu tout retrait et proposé à Philippe des débats d'ici Noël ; les quatre sont réunis le soir du 30 novembre chez Gérard Larcher.</li>
    <li><b>La gauche se resserre.</b> Ruffin s'est retiré le 21 novembre. Tondelier s'est dite prête le 18 novembre à une coalition autour de Mélenchon ; Génération.s l'a rejoint le 23 novembre.</li>
    <li><b>Nouveau candidat.</b> Dominique de Villepin s'est déclaré le 20 novembre (2 % en moyenne).</li>
   </ul></div>
   <div class="panel"><h3>Calendrier</h3><ol class="cal">
+   <li><time>Déc.</time>Débats Attal–Philippe proposés par Attal d'ici Noël</li>
    <li><time>Décembre</time>Grand meeting de David Lisnard à Lyon</li>
    <li><time>10–13 déc.</time>Vote des adhérents écologistes : candidature autonome, Mélenchon ou Glucksmann</li>
    <li><time>17 · 24 · 31 janv.</time>Primaire de la droite et du centre envisagée (deux tours)</li>
