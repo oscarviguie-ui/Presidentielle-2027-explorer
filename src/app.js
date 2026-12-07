@@ -56,7 +56,7 @@ function topBars(){
   const top=ACTIVE.filter(c=>pollOf(c)!=null).sort((a,b)=>pollOf(b)-pollOf(a)).slice(0,5);
   return `<section class="scoreboard"><div class="sb-head"><span class="sb-title">Le rapport de force</span><button class="sb-more" data-v="polls">Tous les sondages →</button></div>
    ${top.map((c,i)=>`<button class="sb-row" data-open="${c.id}" style="${col(c)}"><span class="sb-rank">${i+1}</span><span class="sb-name">${esc(c.n)}</span><span class="sb-bar"><i style="width:${pollOf(c)/S*100}%"></i></span><span class="sb-val">${num1(pollOf(c))}<small>%</small></span></button>`).join("")}
-   <p class="sb-note">Moyenne des ${NOVP.length} sondages publiés du 15 novembre au 1er décembre. Dernier en date : Ifop-Fiducial (1er déc.), Le Pen 34 %, Mélenchon 17 %, Lisnard 15 %, Glucksmann et Philippe 8 %.</p></section>`;
+   <p class="sb-note">Moyenne des ${NOVP.length} sondages publiés du 18 novembre au 6 décembre. Dernier en date : Ipsos bva pour Le Monde (6 déc.), Le Pen 29,5 %, Mélenchon 17,5 %, Lisnard 13,5 %, Glucksmann 11 %, Philippe 7,5 %.</p></section>`;
 }
 function cands(){
   const l=filtered();
@@ -73,7 +73,7 @@ function cands(){
      <div class="meta"><div class="pbar"><i style="width:${p?Math.min(p/S*100,100):0}%"></i></div><span class="status ${stClass(d.s)}">${d.s}</span></div></div>`}).join(""):`<p class="none">Aucun candidat ici. Touchez ☆ pour suivre un candidat.</p>`}</div>
   ${OUT.length&&!state.bloc&&!state.follow?`<div class="withdrawn"><span class="label">Retirés</span>${OUT.map(c=>`<button data-open="${c.id}">${esc(c.n)} <small>${esc(c.out)}</small></button>`).join("")}</div>`:""}
   <p class="others"><b>Également déclarés, pas encore couverts :</b> ${OTHERS2}. Le site presidentielle-2027.com recense 36 personnalités au 24 novembre.</p>
-  <p class="note">Pourcentage : moyenne des sondages publiés du 15 nov. au 1er déc. pour les sept premiers ; moyenne France-Vote au 10 novembre pour les autres. L'étiquette indique jusqu'où le programme est chiffré. <span class="new">Nouveau</span> signale une mesure ajoutée depuis le 27 novembre.</p>`;
+  <p class="note">Pourcentage : moyenne des sondages publiés du 18 nov. au 6 déc. pour les sept premiers ; moyenne France-Vote au 10 novembre pour les autres. L'étiquette indique jusqu'où le programme est chiffré. <span class="new">Nouveau</span> signale une mesure ajoutée depuis le 27 novembre.</p>`;
 }
 const SECS=[["essentiel","L'essentiel"],["positions","Positions"],["programme","Programme"],["financement","Financement"],["parcours","Parcours"],["actualite","Actualité"]];
 function profile(){
@@ -168,7 +168,7 @@ function polls(){
    ${l.map(([inst,dt,a,b])=>`<div class="split"><span class="sp-l" style="width:${a}%;${col(LP)}">${num(a)}</span><span class="sp-r" style="width:${b}%;${col(c)}">${num(b)}</span><span class="sp-mid"></span></div><div class="sp-src">${inst} · ${dt}</div>`).join("")}</div>`}).join("");
   const hb=(l,max,fn)=>l.map(([k,v])=>`<div class="hb">${fn(k)}<span class="hb-bar"><i style="width:${v/max*100}%"></i></span><b>${v} %</b></div>`).join("");
   return `<div class="polls"><div style="min-width:0">
-  ${h2("Intentions de vote · 1er tour",`moyenne des ${NOVP.length} sondages publiés du 15 novembre au 1er décembre`)}
+  ${h2("Intentions de vote · 1er tour",`moyenne des ${NOVP.length} sondages publiés du 18 novembre au 6 décembre`)}
   <p class="intro">Le trait marque la moyenne, la bande l'écart entre le plus bas et le plus haut sondage. La flèche compare avec la moyenne France-Vote du 10 novembre.</p>
   ${novRows}
   <p class="note">Calcul : moyenne simple de la première hypothèse publiée par chaque institut (relevés d'<a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a> et de <a href="${esc(U.T2)}" target="_blank" rel="noopener">Wikipédia</a>, recoupés avec la presse). Écarté : le sondage Ifop pour Sud Radio publié le 20 novembre, réalisé du 2 au 4 novembre et fondé sur des scénarios de candidature unique à droite (Philippe 19 %). Les agrégateurs divergent parfois d'un point selon l'hypothèse retenue. Les instituts testent des configurations différentes : les totaux ne font pas 100 %.</p>
@@ -177,22 +177,24 @@ function polls(){
   ${restRows}
   ${h2("Sondage par sondage","première hypothèse de chaque institut, en %")}
   ${latest}
-  <p class="note">Ifop-Fiducial pour LCI, Le Figaro et Sud Radio (27–30 nov.), selon les hypothèses : Le Pen 34–39 %, Mélenchon 17–21 %, Lisnard 15 % avec tous les candidats et 22 % en candidat unique de la droite et du centre — seul cas où Mélenchon n'est pas qualifié. En candidat unique, Philippe obtient 19 %, Attal et Retailleau 13 %. Cluster17 pour Politico (24–26 nov.) : Lisnard 10–11 %, 18 % en candidat unique ; Philippe 8–8,5 %, 15,5 % en candidat unique.</p>
-  ${h2("Second tour","duels testés d'octobre à fin novembre")}
+  <p class="note">Ipsos bva pour Le Monde (26 nov.–3 déc., 12 490 inscrits), selon les hypothèses : Le Pen 29,5–34 %, Mélenchon 17,5 % partout, Lisnard 13,5–17 %, Glucksmann 11–14 %, Philippe 7,5–12 %, Attal 3–7,5 %, Retailleau 3–9 %. Toluna Harris Interactive pour M6, RTL et L'Express (2–3 déc.) : Le Pen 31–33 %, Mélenchon 17–18 %, Lisnard 16–17 %, Philippe 6–8 %, Attal 5–6 % ; Glucksmann non repris dans la moyenne (9 ou 10 % selon les relevés). Ifop-Fiducial pour LCI, Le Figaro et Sud Radio (27–30 nov.), selon les hypothèses : Le Pen 34–39 %, Mélenchon 17–21 %, Lisnard 15 % avec tous les candidats et 22 % en candidat unique de la droite et du centre — seul cas où Mélenchon n'est pas qualifié. En candidat unique, Philippe obtient 19 %, Attal et Retailleau 13 %. Cluster17 pour Politico (24–26 nov.) : Lisnard 10–11 %, 18 % en candidat unique ; Philippe 8–8,5 %, 15,5 % en candidat unique.</p>
+  ${h2("Second tour","duels testés d'octobre à début décembre")}
   <div class="duels">${duels}</div>
-  <p class="note">Novembre : <a href="${esc(U.IFOP8)}" target="_blank" rel="noopener">Ifop-Fiducial</a> (27–30 nov.), OpinionWay (26 nov.) et Harris Interactive (23 nov.), d'après <a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a>. Octobre : <a href="${esc(U.T2)}" target="_blank" rel="noopener">compilation Wikipédia</a>.</p>
+  <p class="note">Décembre : <a href="${esc(U.HARRISD)}" target="_blank" rel="noopener">Toluna Harris Interactive</a> (2–3 déc.). Novembre : <a href="${esc(U.IFOP8)}" target="_blank" rel="noopener">Ifop-Fiducial</a> (27–30 nov.), OpinionWay (26 nov.) et Harris Interactive (23 nov.), d'après <a href="${esc(U.EPOC)}" target="_blank" rel="noopener">EPOC Info</a>. Octobre : <a href="${esc(U.T2)}" target="_blank" rel="noopener">compilation Wikipédia</a>.</p>
   </div>
   <div style="min-width:0">
   <div class="panel"><h3>Où en est la course</h3><ul>
-   <li><b>Le Pen loin devant, Mélenchon deuxième.</b> En moyenne sur novembre, Marine Le Pen est à ${num1(NOVAVG[0].avg)} % et Jean-Luc Mélenchon à ${num1(NOVAVG[1].avg)} %. Au second tour, Le Pen l'emporterait contre tous les adversaires testés ; le duel le plus serré l'oppose à Lisnard (53–47, Ifop-Fiducial).</li>
-   <li><b>Lisnard troisième partout.</b> Le maire de Cannes atteint 15 % chez Ifop-Fiducial (1er déc.) et 22 % en candidat unique ; Édouard Philippe est à 8 %, Attal et Retailleau à 3 %.</li>
-   <li><b>Primaire à droite et au centre.</b> Le 17 novembre, les équipes d'Attal, Retailleau et Lisnard se sont accordées sur un vote électronique en janvier (17 et 24, ou 24 et 31), avec une participation envisagée de 2 €. Philippe refuse toujours. Le 30 novembre, le dîner des quatre chez Gérard Larcher s'est conclu sans accord, ni sur une primaire ni sur des débats : Philippe veut des débats sans vote, Lisnard une primaire ouverte et propose d'attendre février. Aucune nouvelle rencontre n'est fixée.</li>
-   <li><b>La gauche se resserre autour de Mélenchon.</b> Ruffin s'est retiré le 21 novembre ; Génération.s a rallié Mélenchon le 23. Le 30 novembre, Marine Tondelier a annoncé un accord de coalition entre les Écologistes et LFI (95 circonscriptions aux législatives) : si les adhérents l'approuvent du 10 au 13 décembre, elle renonce à sa candidature. Un revers pour Glucksmann.</li>
-   <li><b>Nouveau candidat.</b> Dominique de Villepin s'est déclaré le 20 novembre (2 % en moyenne).</li>
+   <li><b>Le Pen loin devant, Mélenchon deuxième.</b> En moyenne sur les trois dernières semaines, Marine Le Pen est à ${num1(NOVAVG[0].avg)} % et Jean-Luc Mélenchon à ${num1(NOVAVG[1].avg)} %. Au second tour, Le Pen l'emporterait contre tous les adversaires testés ; le duel le plus serré l'oppose à Lisnard : 50–50 chez Harris Interactive (2–3 déc.), 53–47 chez Ifop-Fiducial. Ipsos bva la place entre 29,5 et 34 %, en baisse de 3,5 points depuis septembre.</li>
+   <li><b>Lisnard troisième partout.</b> Le maire de Cannes atteint 16 % chez Harris Interactive (4 déc.), 15 % chez Ifop-Fiducial et 13,5 % chez Ipsos bva ; Édouard Philippe recule à 6–8 %, Attal et Retailleau à 3–5 %.</li>
+   <li><b>Primaire à droite et au centre.</b> Le 17 novembre, les équipes d'Attal, Retailleau et Lisnard se sont accordées sur un vote électronique en janvier (17 et 24, ou 24 et 31), avec une participation envisagée de 2 €. Philippe refuse toujours. Le 30 novembre, le dîner des quatre chez Gérard Larcher s'est conclu sans accord, ni sur une primaire ni sur des débats : Philippe veut des débats sans vote, Lisnard une primaire ouverte et propose d'attendre février. Le 2 décembre, Attal a reconnu que sans Philippe « la primaire n'aura pas lieu ». Le 6 décembre, 187 parlementaires ont invité les quatre à débattre devant eux (le 12 janvier selon Les Echos) : Philippe, Attal et Retailleau acceptent, Lisnard n'a pas répondu.</li>
+   <li><b>La gauche se resserre autour de Mélenchon.</b> Ruffin s'est retiré le 21 novembre ; Génération.s a rallié Mélenchon le 23. Le 30 novembre, Marine Tondelier a annoncé un accord de coalition entre les Écologistes et LFI (95 circonscriptions aux législatives) : si les adhérents l'approuvent du 10 au 13 décembre, elle renonce à sa candidature. Le week-end des 5 et 6 décembre, Mélenchon tenait meeting au Havre, Glucksmann à Paris (12 000 personnes selon son équipe, programme complet en janvier) et Roussel à Avion, qui exclut tout retrait.</li>
+   <li><b>Dates du scrutin contestées.</b> Le 5 décembre, Bruno Retailleau a saisi le Conseil constitutionnel pour avancer l'élection aux 11 et 25 avril, afin d'éloigner le second tour du 1er-Mai.</li>
   </ul></div>
   <div class="panel"><h3>Calendrier</h3><ol class="cal">
-      <li><time>Décembre</time>Grand meeting de David Lisnard à Lyon</li>
    <li><time>10–13 déc.</time>Vote des adhérents écologistes sur l'accord avec LFI et le soutien à Mélenchon</li>
+   <li><time>13 déc.</time>Meeting de David Lisnard à Lyon (Eurexpo)</li>
+   <li><time>12 janv.</time>Débat des candidats de la droite et du centre devant les parlementaires (date évoquée)</li>
+   <li><time>Janvier</time>Programme complet de Raphaël Glucksmann</li>
    <li><time>Janv.–févr.</time>Primaire de la droite et du centre : toujours pas d'accord</li>
    <li class="key"><time>12 mars 2027</time>Fin du dépôt des parrainages, 18 h</li>
    <li><time>26 mars</time>Liste officielle publiée au plus tard</li>
